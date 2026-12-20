@@ -194,15 +194,22 @@ export default function App() {
 
     let sessionOk = false
     let sessionUser: SessionUser | null = null
-    try {
-      sessionUser = await getSessionUser()
-      sessionOk = true
-    } catch (error) {
-      if (isAuthError(error) || !isNetworkError(error)) {
-        expireSession()
-        return
+    // When the device is already offline, show the cached page at once instead
+    // of waiting for a network request to time out.
+    if (navigator.onLine) {
+      try {
+        sessionUser = await getSessionUser()
+        sessionOk = true
+      } catch (error) {
+        if (isNetworkError(error)) {
+          sessionOk = false
+        } else if (isAuthError(error)) {
+          expireSession()
+          return
+        } else {
+          sessionOk = false
+        }
       }
-      sessionOk = false
     }
 
     if (sessionOk) {

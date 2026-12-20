@@ -1,4 +1,4 @@
-const CACHE = 'paper-shell-v5'
+const CACHE = 'paper-shell-v6'
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']
 
 // Cache each file on its own so one failed request cannot empty the whole
@@ -49,23 +49,26 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE)
-        // Cache the clean 200 response for '/'. '/index.html' is a redirect,
-        // and Safari rejects a cached redirect for offline page loads.
-        const cached = await cache.match('/')
-        if (cached && !cached.redirected) return cached
         try {
+          // Network first, so a new deploy loads at once when online.
           const response = await fetch(request)
           if (response.ok && !response.redirected) {
             const copy = response.clone()
             await cache.put('/', copy).catch(() => {})
+            return response
           }
-          return response
+          if (response.ok) return response
         } catch {
-          return new Response(
-            '<!doctype html><html><body><h1>Offline</h1><p>Open Paper once while online to load it.</p></body></html>',
-            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
-          )
+          // Offline. Use the cached page below.
         }
+        // Cache the clean 200 response for '/'. '/index.html' is a redirect,
+        // and Safari rejects a cached redirect for offline page loads.
+        const cached = await cache.match('/')
+        if (cached && !cached.redirected) return cached
+        return new Response(
+          '<!doctype html><html><body><h1>Offline</h1><p>Open Paper once while online to load it.</p></body></html>',
+          { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+        )
       })(),
     )
     return
@@ -76,12 +79,19 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE)
       const cached = await cache.match(request)
       if (cached) return cached
-      const response = await fetch(request)
-      if (response.ok) {
-        const copy = response.clone()
-        await cache.put(request, copy).catch(() => {})
+      try {
+        const response = await fetch(request)
+        if (response.ok) {
+          const copy = response.clone()
+          await cache.put(request, copy).catch(() => {})
+        }
+        return response
+      } catch {
+        return new Response('Offline', {
+          status: 504,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        })
       }
-      return response
     })(),
   )
 })

@@ -40,7 +40,8 @@ export function TasksPage({ data, onOps }: TasksPageProps) {
   const { day, weekday } = headerDate()
 
   function focusInput() {
-    inputRef.current?.focus()
+    const input = inputRef.current
+    if (input && document.activeElement !== input) input.focus()
   }
 
   function addTask(event: FormEvent) {
@@ -58,7 +59,10 @@ export function TasksPage({ data, onOps }: TasksPageProps) {
       },
     ])
     setDraft('')
-    focusInput()
+    // On touch screens, close the keyboard after adding so the caret does not
+    // stay in a box that moves down as the list grows. On desktop, keep the
+    // caret in the box for fast entry without moving focus.
+    if (window.matchMedia?.('(pointer: coarse)').matches) inputRef.current?.blur()
   }
 
   function toggleComplete(task: Task) {
