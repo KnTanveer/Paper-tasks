@@ -105,7 +105,7 @@ export function AuthScreen({ initialError, onAuthed }: AuthScreenProps) {
           {mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}
         </button>
         <p className="auth-tip">
-          On iPhone, open this page in Safari, tap Share, then <strong>Add to Home Screen</strong>.
+          To use this website as an app, tap Share, then <strong>Add to Home Screen</strong>.
         </p>
       </form>
     </div>

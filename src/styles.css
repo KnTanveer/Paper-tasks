@@ -755,7 +755,7 @@ select:focus-visible {
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--muted);
-  margin: 2px 0px;
+  margin: 8px 0px 4px 0px;
 }
 
 .goal-next-row {
