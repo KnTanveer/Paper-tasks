@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#000000"/>
+  <text x="96" y="176" font-family="Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Paper</text>
+  <rect x="96" y="200" width="320" height="10" fill="#ffffff"/>
+  <rect x="96" y="268" width="320" height="5" fill="#ffffff"/>
+  <rect x="96" y="336" width="320" height="5" fill="#ffffff"/>
+  <rect x="96" y="404" width="320" height="5" fill="#ffffff"/>
+</svg>
